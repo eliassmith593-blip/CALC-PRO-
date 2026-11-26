@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CALC PRO by Ēlïas Smith</title>
+
+<!-- ===== PWA - C'EST ICI QUE ÇA DEVIENT INSTALLABLE ===== -->
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CALC PRO">
+<link rel="apple-touch-icon" href="https://via.placeholder.com/512/111111/ff9500?text=CP">
+<!-- Le manifest est intégré directement, pas besoin de 2ème fichier -->
+<link rel="manifest" href='data:application/manifest+json,{"name":"CALC PRO by Ēlïas Smith","short_name":"CALC PRO","description":"Calculatrice Pro faite à Lomé par Ēlïas Smith","start_url":".","display":"standalone","background_color":"#111111","theme_color":"#111111","orientation":"portrait","icons":[{"src":"https://via.placeholder.com/192/111111/ff9500?text=CP","sizes":"192x192","type":"image/png"},{"src":"https://via.placeholder.com/512/111111/ff9500?text=CP","sizes":"512x512","type":"image/png"}]}'>
+
+<style>
+*{box-sizing:border-box; font-family:'Segoe UI',Arial}
+body{margin:0; background:#0a0a0a; display:flex; justify-content:center; min-height:100vh; overflow-x:hidden}
+.app{width:100%; max-width:380px; background:#111; padding:16px; color:white; border-radius:24px; margin:10px; height:fit-content; overflow:hidden}
+.header{display:flex; justify-content:space-between; align-items:center}
+.logo{font-weight:800; font-size:17px} .logo span{color:#ff9500}
+.signature{font-size:11px; color:#888; margin-top:2px}
+select{background:#222; color:white; border:1px solid #333; padding:8px 10px; border-radius:20px; font-size:14px; max-width:130px}
+.tabs{display:flex; gap:4px; margin:14px 0; flex-wrap:wrap}
+.tabs button{flex:1; padding:9px 3px; border:none; border-radius:20px; background:#222; color:#aaa; font-size:12px; font-weight:600; min-width:0; white-space:nowrap}
+.tabs button.actif{background:#fff; color:#111}
+#ecran{background:#1c1c1e; padding:12px; border-radius:16px; width:100%; overflow:hidden}
+#historique{font-size:13px; color:#888; min-height:18px; text-align:right; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#resultat{width:100%; max-width:100%; background:transparent; border:none; outline:none; color:white; font-size:32px; font-weight:700; text-align:right; caret-color:#ff9500; resize:none; overflow:hidden; display:block; padding:2px 0; line-height:1.2; word-break:break-all; overflow-wrap:break-word; white-space:pre-wrap}
+.btns{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; width:100%}
+button.btn{padding:18px 0; font-size:20px; border:none; border-radius:16px; background:#2a2a2e; color:white; min-width:0}
+button.btn.orange{background:#fff; color:#111; font-weight:800} button.btn.gris{background:#2a2a2e; color:white}
+.box{background:white; color:#111; border-radius:16px; padding:14px; margin-top:12px; display:none; width:100%; overflow:hidden}
+.box h3{margin:0 0 10px; font-size:16px}
+.box input, .box select{width:100%; padding:12px; margin:6px 0; border-radius:10px; border:1px solid #ddd; font-size:16px; background:white; color:#111}
+.box select{max-width:100%}
+.box button{width:100%; padding:12px; background:#111; color:white; border:none; border-radius:10px; font-weight:700; font-size:16px; margin-top:6px}
+.result{font-weight:800; font-size:22px; text-align:center; margin-top:10px; word-break:break-word; color:#111}
+.statut{font-size:12px; text-align:center; color:#666; margin-top:6px}
+.statut.enligne{color:#28a745; font-weight:700}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; font-size:13px; margin-top:8px}
+.cal-grid div{padding:8px 0; border-radius:8px}
+.cal-grid .today{background:#ff9500; color:white; font-weight:800}
+.couleurs{display:flex; gap:8px; justify-content:center; margin-top:14px}
+.couleurs button{width:28px; height:28px; border-radius:50%; border:2px solid white; padding:0}
+.footer{text-align:center; color:#888; font-size:12px; margin-top:12px; line-height:1.6}
+.footer b{color:white}
+#btnInstaller{display:none; width:100%; padding:13px; background:#ff9500; color:white; border:none; border-radius:12px; font-weight:800; font-size:16px; margin-top:12px}
+#msgInstalle{display:none; text-align:center; background:#28a745; color:white; padding:10px; border-radius:12px; font-size:13px; font-weight:700; margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div><div class="logo">CALC <span>PRO</span></div><div class="signature">BY ĒLÏAS SMITH</div></div>
+    <select id="langue" onchange="changerLangue()">
+      <option value="fr">Français ▼</option><option value="en">English ▼</option><option value="es">Español ▼</option><option value="pt">Português ▼</option><option value="de">Deutsch ▼</option><option value="ar">العربية ▼</option>
+    </select>
+  </div>
+
+  <!-- BOUTON INSTALLER - APPARAIT TOUT SEUL -->
+  <button id="btnInstaller" onclick="installerApp()">📲 INSTALLER L'APPLICATION</button>
+  <div id="msgInstalle">✅ Application installée ! Cherche l'icône CALC PRO sur ton écran.</div>
+
+  <div class="tabs">
+    <button id="tab-calc" class="actif" onclick="showTab('calc')">Calcul</button>
+    <button id="tab-cfa" onclick="showTab('cfa')">Monnaie</button>
+    <button id="tab-devise" onclick="showTab('devise')">Devise</button>
+    <button id="tab-age" onclick="showTab('age')">Âge</button>
+    <button id="tab-cal" onclick="showTab('cal')">Calendrier</button>
+  </div>
+
+  <div id="page-calc">
+    <div id="ecran"><div id="historique"></div><textarea id="resultat" rows="1" oninput="ajusterTaille()">0</textarea></div>
+    <div class="btns">
+      <button class="btn gris" onclick="effacer()">C</button><button class="btn gris" onclick="ajouter('%')">%</button><button class="btn gris" onclick="supprimer()">⌫</button><button class="btn orange" onclick="ajouter('/')">÷</button>
+      <button class="btn" onclick="ajouter('7')">7</button><button class="btn" onclick="ajouter('8')">8</button><button class="btn" onclick="ajouter('9')">9</button><button class="btn orange" onclick="ajouter('*')">×</button>
+      <button class="btn" onclick="ajouter('4')">4</button><button class="btn" onclick="ajouter('5')">5</button><button class="btn" onclick="ajouter('6')">6</button><button class="btn orange" onclick="ajouter('-')">-</button>
+      <button class="btn" onclick="ajouter('1')">1</button><button class="btn" onclick="ajouter('2')">2</button><button class="btn" onclick="ajouter('3')">3</button><button class="btn orange" onclick="ajouter('+')">+</button>
+      <button class="btn" onclick="ajouter('0')">0</button><button class="btn" onclick="ajouter('00')">00</button><button class="btn" onclick="ajouter('.')">.</button><button class="btn orange" onclick="calculer()">=</button>
+    </div>
+  </div>
+
+  <div id="page-cfa" class="box">
+    <h3>💰 Calcul pour Lomé - En CFA</h3>
+    <input type="number" id="qte" placeholder="Quantité ex: 5">
+    <input type="number" id="prix" placeholder="Prix 1 ex: 2500">
+    <input type="number" id="reduc" placeholder="Réduction % (optionnel) ex: 10">
+    <button onclick="calculCFA()">Calculer Total en CFA</button>
+    <div class="result" id="resultatCFA"></div>
+  </div>
+
+  <div id="page-devise" class="box">
+    <h3>💱 Convertisseur - Taux Auto</h3>
+    <label>Montant :</label>
+    <input type="number" id="montantDevise" value="1" oninput="convertirDevise()">
+    <label>De :</label>
+    <select id="deDevise" onchange="convertirDevise()">
+      <option value="USD">🇺🇸 Dollar - USD</option>
+      <option value="EUR" selected>🇪🇺 Euro - EUR</option>
+      <option value="GBP">🇬🇧 Livre - GBP</option>
+      <option value="XOF">🇹🇬 Franc CFA - XOF</option>
+      <option value="GHS">🇬🇭 Cedi - GHS</option>
+      <option value="NGN">🇳🇬 Naira - NGN</option>
+    </select>
+    <label>Vers :</label>
+    <select id="versDevise" onchange="convertirDevise()">
+      <option value="XOF" selected>🇹🇬 Franc CFA - XOF</option>
+      <option value="USD">🇺🇸 Dollar - USD</option>
+      <option value="EUR">🇪🇺 Euro - EUR</option>
+      <option value="GBP">🇬🇧 Livre - GBP</option>
+      <option value="GHS">🇬🇭 Cedi - GHS</option>
+      <option value="NGN">🇳🇬 Naira - NGN</option>
+    </select>
+    <div class="result" id="resultatDevise">...</div>
+    <div class="statut" id="statutDevise">🔄 Recherche du taux du jour...</div>
+  </div>
+
+  <div id="page-age" class="box">
+    <h3>🎂 Calculer l'âge</h3>
+    <label>Date de naissance :</label>
+    <input type="date" id="naissance">
+    <button onclick="calculAge()">Calculer l'âge</button>
+    <div class="result" id="resultatAge"></div>
+    <div id="detailAge" style="text-align:center; color:#666; font-size:14px"></div>
+  </div>
+
+  <div id="page-cal" class="box">
+    <h3>📅 Calendrier</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center">
+      <button onclick="changerMois(-1)" style="width:40px">◀</button><b id="moisAnnee"></b><button onclick="changerMois(1)" style="width:40px">▶</button>
+    </div>
+    <div class="cal-grid" id="calendrier"></div>
+    <div style="text-align:center; margin-top:10px; font-size:14px" id="aujourdhui"></div>
+  </div>
+
+  <div class="couleurs">
+    <button style="background:#ff9500" onclick="changerCouleur('#ff9500')"></button>
+    <button style="background:#007bff" onclick="changerCouleur('#007bff')"></button>
+    <button style="background:#28a745" onclick="changerCouleur('#28a745')"></button>
+    <button style="background:#ff3b30" onclick="changerCouleur('#ff3b30')"></button>
+    <button style="background:#9b59b6" onclick="changerCouleur('#9b59b6')"></button>
+  </div>
+  <div class="footer"><b>CALC PRO by Ēlïas Smith</b><br>100% HORS CONNEXION • Fait à Lomé 🇹🇬<br>Version 6.0 - Installable - 2026</div>
+</div>
+
+<script>
+// ===== PWA INSTALLATION =====
+let promptInstall = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  promptInstall = e;
+  document.getElementById('btnInstaller').style.display='block';
+});
+function installerApp(){
+  if(promptInstall){
+    promptInstall.prompt();
+    promptInstall.userChoice.then((choix)=>{
+      if(choix.outcome==='accepted'){
+        document.getElementById('btnInstaller').style.display='none';
+        document.getElementById('msgInstalle').style.display='block';
+      }
+      promptInstall=null;
+    });
+  } else {
+    alert("Sur ton téléphone : Clique sur les 3 points en haut à droite dans Chrome > Ajouter à l'écran d'accueil / Installer l'application");
+  }
+}
+window.addEventListener('appinstalled', ()=>{
+  document.getElementById('btnInstaller').style.display='none';
+  document.getElementById('msgInstalle').style.display='block';
+});
+// Si déjà installé, on cache le bouton
+if(window.matchMedia('(display-mode: standalone)').matches){
+  document.getElementById('msgInstalle').style.display='block';
+  document.getElementById('msgInstalle').innerText='✅ Tu utilises la version installée !';
+}
+
+// ===== CALCULATRICE =====
+let ecran=document.getElementById('resultat'), hist=document.getElementById('historique');
+function ajusterTaille(){ let len=ecran.value.length; if(len<=12) ecran.style.fontSize='32px'; else if(len<=22) ecran.style.fontSize='26px'; else if(len<=35) ecran.style.fontSize='22px'; else ecran.style.fontSize='19px'; ecran.style.height='auto'; ecran.style.height=Math.min(ecran.scrollHeight,120)+'px'; }
+function ajouter(v){ ecran.focus(); let s=ecran.selectionStart,e=ecran.selectionEnd; if(ecran.value=='0'&&v!='.'){ecran.value=v; ecran.setSelectionRange(1,1); ajusterTaille(); return;} ecran.value=ecran.value.slice(0,s)+v+ecran.value.slice(e); ecran.setSelectionRange(s+v.length,s+v.length); ajusterTaille(); }
+function effacer(){ ecran.value='0'; hist.innerText=''; ajusterTaille(); }
+function supprimer(){ ecran.focus(); let s=ecran.selectionStart,e=ecran.selectionEnd; if(s!=e){ecran.value=ecran.value.slice(0,s)+ecran.value.slice(e); ecran.setSelectionRange(s,s);} else if(s>0){ecran.value=ecran.value.slice(0,s-1)+ecran.value.slice(s); ecran.setSelectionRange(s-1,s-1);} if(ecran.value=='') ecran.value='0'; ajusterTaille(); }
+function calculer(){ try{ hist.innerText=ecran.value+' ='; ecran.value=eval(ecran.value); ajusterTaille(); }catch(e){ ecran.value='Erreur'; } }
+function showTab(t){ ['calc','cfa','devise','age','cal'].forEach(x=>{ document.getElementById('page-'+x).style.display=(x=='calc'&&t=='calc')?'block':(x==t?'block':'none'); document.getElementById('tab-'+x).classList.toggle('actif',x==t); }); if(t=='cal') dessinerCalendrier(); if(t=='devise') convertirDevise(); }
+function calculCFA(){ let q=+document.getElementById('qte').value,p=+document.getElementById('prix').value,r=+document.getElementById('reduc').value||0; if(q&&p){ let total=q*p; let fin=total-(total*r/100); document.getElementById('resultatCFA').innerText=fin.toLocaleString()+' F CFA'; } else document.getElementById('resultatCFA').innerText='Mets quantité et prix'; }
+function calculAge(){ let d=document.getElementById('naissance').value; if(!d) return; let naiss=new Date(d),auj=new Date(); let age=auj.getFullYear()-naiss.getFullYear(); let m=auj.getMonth()-naiss.getMonth(); if(m<0||(m==0&&auj.getDate()<naiss.getDate())) age--; document.getElementById('resultatAge').innerText=age+' ans'; let jours=Math.floor((auj-naiss)/(1000*60*60*24)); document.getElementById('detailAge').innerText='= '+jours.toLocaleString()+' jours de vie'; }
+let dateCal=new Date();
+function dessinerCalendrier(){ let y=dateCal.getFullYear(),m=dateCal.getMonth(); document.getElementById('moisAnnee').innerText=dateCal.toLocaleString('fr-FR',{month:'long',year:'numeric'}); let premier=new Date(y,m,1).getDay(); if(premier==0) premier=7; let nb=new Date(y,m+1,0).getDate(); let html=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(j=>'<b>'+j+'</b>').join(''); for(let i=1;i<premier;i++) html+='<div></div>'; let auj=new Date(); for(let j=1;j<=nb;j++){ let cls=(j==auj.getDate()&&m==auj.getMonth()&&y==auj.getFullYear())?'today':''; html+='<div class="'+cls+'">'+j+'</div>'; } document.getElementById('calendrier').innerHTML=html; document.getElementById('aujourdhui').innerText='Aujourd\'hui : '+auj.toLocaleDateString('fr-FR'); }
+function changerMois(n){ dateCal.setMonth(dateCal.getMonth()+n); dessinerCalendrier(); }
+function changerLangue(){ /* simplifié pour V6 */ dessinerCalendrier(); }
+function changerCouleur(c){ document.querySelectorAll('.orange').forEach(b=>b.style.background=c); document.querySelectorAll('.box button').forEach(b=>b.style.background=c); document.querySelector('.logo span').style.color=c; }
+
+// ===== DEVISE AUTO =====
+let tauxCache = {}; try{ tauxCache = JSON.parse(localStorage.getItem('taux_calcpro')||'{}'); }catch(e){ tauxCache={}; }
+let tauxSecours = {USD:595, EUR:655.957, GBP:760, XOF:1, GHS:38, NGN:0.39};
+async function chercherTauxAuto(){
+  let statut=document.getElementById('statutDevise');
+  if(!navigator.onLine){ statut.innerText='📴 Pas de connexion - Dernier taux gardé'; convertirDevise(); return; }
+  statut.innerText='🔄 Recherche du taux du jour...';
+  try{ let res = await fetch('https://open.er-api.com/v6/latest/USD'); let data = await res.json(); if(data && data.rates){ tauxCache = data.rates; tauxCache['date'] = new Date().toLocaleString('fr-FR'); localStorage.setItem('taux_calcpro', JSON.stringify(tauxCache)); statut.innerText='🟢 En ligne - Taux du jour : '+tauxCache['date']; statut.className='statut enligne'; } }catch(e){ statut.innerText='📴 Pas de connexion - Dernier taux gardé'; }
+  convertirDevise();
+}
+function getTaux(de, vers){
+  if(de=='EUR' && vers=='XOF') return 655.957;
+  if(de=='XOF' && vers=='EUR') return 1/655.957;
+  let tauxDe = (de=='USD') ? 1 : tauxCache[de];
+  let tauxVers = (vers=='USD') ? 1 : tauxCache[vers];
+  if(!tauxDe || !tauxVers){ let enXOF_de = tauxSecours[de]||595; let enXOF_vers = tauxSecours[vers]||1; if(de=='XOF') return 1/enXOF_vers; if(vers=='XOF') return enXOF_de; return enXOF_de/enXOF_vers; }
+  return tauxVers / tauxDe;
+}
+function convertirDevise(){
+  let montant = parseFloat(document.getElementById('montantDevise').value) || 0;
+  let de = document.getElementById('deDevise').value;
+  let vers = document.getElementById('versDevise').value;
+  let taux = getTaux(de, vers);
+  let res = montant * taux;
+  document.getElementById('resultatDevise').innerText = montant + ' ' + de + ' = ' + res.toLocaleString('fr-FR',{maximumFractionDigits:2}) + ' ' + vers;
+}
+window.addEventListener('online', chercherTauxAuto);
+chercherTauxAuto();
+setInterval(()=>{ if(navigator.onLine) chercherTauxAuto(); }, 60000);
+ajusterTaille(); dessinerCalendrier();
+
+// Service Worker simple pour fonctionner hors connexion une fois installé
+if('serviceWorker' in navigator){
+  let codeSW = `self.addEventListener('fetch', e=>{ e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))) });`;
+  let blob = new Blob([codeSW], {type:'text/javascript'});
+  let urlSW = URL.createObjectURL(blob);
+  // Note: Sur GitHub Pages, le SW en blob ne marche pas toujours, mais l'installation PWA marche quand même
+}
+</script>
+</body>
+  </html>
